@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Activity Log - Attendance Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="header"></div>
+
+  <div class="container">
+    <h2 class="page-title">Activity Log</h2>
+    <p class="page-sub">Every login and every change is recorded on the server: who did it, what, and when.</p>
+
+    <div class="card">
+      <div class="filter-bar">
+        <div><label for="logSearch">Search</label><input type="text" id="logSearch" placeholder="User, action or details..."></div>
+        <div>
+          <label for="logLimit">Show</label>
+          <select id="logLimit">
+            <option value="50">Last 50</option>
+            <option value="100" selected>Last 100</option>
+            <option value="500">Last 500</option>
+          </select>
+        </div>
+      </div>
+      <p id="logMessage" class="message"></p>
+      <div class="table-wrap" id="logTable"></div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="logs.js"></script>
+</body>
+</html>

@@ -4,11 +4,9 @@
 // Present / Late / Absent, and saves.
 // ============================================================
 
-var user = requireLogin("lecturer");
-drawHeader();
-
-var data = loadData();
-var myCourses = getMyCourses(data, user.id);
+var user = null;
+var data = null;
+var myCourses = [];
 var selectedCourseId = null;
 
 var courseSelect = document.getElementById("courseSelect");
@@ -61,13 +59,13 @@ function renderMarkSheet() {
 
   var html = "";
   for (var i = 0; i < course.studentIds.length; i++) {
-    var student = findStudent(data, course.studentIds[i]);
-    var saved = (session !== null) ? session.records[student.id] : "";
+    var id = course.studentIds[i];
+    var saved = (session !== null) ? session.records[id] : "";
 
     // each student's radio buttons share the name "status0", "status1", ...
     var groupName = "status" + i;
     html += '<div class="mark-row">' +
-            "<div><b>" + escapeHtml(student.name) + "</b> <span class='hint'>(" + escapeHtml(student.id) + ")</span></div>" +
+            "<div><b>" + escapeHtml(studentName(data, id)) + "</b> <span class='hint'>(" + escapeHtml(id) + ")</span></div>" +
             '<div class="choices">' +
               '<label class="p"><input type="radio" name="' + groupName + '" value="P"' + (saved === "P" ? " checked" : "") + "> Present</label>" +
               '<label class="l"><input type="radio" name="' + groupName + '" value="L"' + (saved === "L" ? " checked" : "") + "> Late</label>" +
@@ -142,51 +140,43 @@ document.getElementById("clearBtn").addEventListener("click", function () {
 });
 
 // "Save Attendance" button
-document.getElementById("saveAttendanceBtn").addEventListener("click", function () {
-  var message = document.getElementById("saveMessage");
+document.getElementById("saveAttendanceBtn").addEventListener("click", async function () {
+  var button = this;
   var course = getCurrentCourse();
 
   if (course === null || course.studentIds.length === 0) {
-    message.className = "message bad";
-    message.textContent = "There are no students to mark.";
+    showMessage("saveMessage", "There are no students to mark.", false);
     return;
   }
   if (sessionDate.value === "") {
-    message.className = "message bad";
-    message.textContent = "Please choose a date.";
+    showMessage("saveMessage", "Please choose a date.", false);
     return;
   }
 
-  // Every student must be marked
+  // Every student must be marked (the server checks this again)
   var choices = readChoices(course);
   var records = {};
   for (var i = 0; i < choices.length; i++) {
     if (choices[i] === "") {
-      message.className = "message bad";
-      message.textContent = "Please mark every student (student number " + (i + 1) + " is not marked).";
+      showMessage("saveMessage", "Please mark every student (student number " + (i + 1) + " is not marked).", false);
       return;
     }
     records[course.studentIds[i]] = choices[i];
   }
 
-  // Replace the old session for this date, or add a new one
-  var session = findSession(course, sessionDate.value);
-  if (session !== null) {
-    session.records = records;
-  } else {
-    course.sessions.push({ date: sessionDate.value, records: records });
-    // keep sessions in date order (text dates like 2026-09-07 sort correctly)
-    course.sessions.sort(function (a, b) {
-      if (a.date < b.date) { return -1; }
-      if (a.date > b.date) { return 1; }
-      return 0;
+  // The server replaces the old record for this date, or adds a new one
+  var date = sessionDate.value;
+  try {
+    await whileBusy(button, function () {
+      return api("PUT", "/api/courses/" + course.id + "/sessions/" + date, { records: records });
     });
+    data = await loadData();
+    myCourses = getMyCourses(data, user.username);
+    showMessage("saveMessage", "Attendance saved for " + date + ".", true);
+    document.getElementById("savedNotice").textContent = "Attendance for this date was already saved. You can change it and save again.";
+  } catch (error) {
+    showMessage("saveMessage", error.message, false);
   }
-
-  saveData(data);
-  message.className = "message good";
-  message.textContent = "Attendance saved for " + sessionDate.value + ".";
-  document.getElementById("savedNotice").textContent = "Attendance for this date was already saved. You can change it and save again.";
 });
 
 // Changing the course or the date redraws the sheet
@@ -198,5 +188,10 @@ courseSelect.addEventListener("change", function () {
 sessionDate.addEventListener("change", renderMarkSheet);
 
 // ---------- START THE PAGE ----------
-selectedCourseId = fillCourseSelect(courseSelect, myCourses);
-renderMarkSheet();
+startPage("lecturer", function (loggedIn, loaded) {
+  user = loggedIn;
+  data = loaded;
+  myCourses = getMyCourses(data, user.username);
+  selectedCourseId = fillCourseSelect(courseSelect, myCourses);
+  renderMarkSheet();
+});

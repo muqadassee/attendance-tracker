@@ -6,11 +6,9 @@
 
 // ---------- 1. SETUP ----------
 
-var user = requireLogin("lecturer");
-drawHeader();
-
-var data = loadData();
-var myCourses = getMyCourses(data, user.id);
+var user = null;
+var data = null;
+var myCourses = [];
 var selectedCourseId = null;
 
 var courseSelect = document.getElementById("courseSelect");
@@ -40,8 +38,8 @@ function showTab(name) {
 function getRows(course) {
   var rows = [];
   for (var i = 0; i < course.studentIds.length; i++) {
-    var student = findStudent(data, course.studentIds[i]);
-    rows.push({ student: student, stats: calcStats(course, student.id) });
+    var id = course.studentIds[i];
+    rows.push({ student: { id: id, name: studentName(data, id) }, stats: calcStats(course, id) });
   }
   return rows;
 }
@@ -202,7 +200,7 @@ function renderDay() {
   for (var i = 0; i < course.studentIds.length; i++) {
     var id = course.studentIds[i];
     var code = session.records[id];
-    var name = escapeHtml(findStudent(data, id).name);
+    var name = escapeHtml(studentName(data, id));
     if (code === "P") { present.push(name); }
     if (code === "L") { late.push(name); }
     if (code === "A") { absent.push(name); }
@@ -222,8 +220,8 @@ daySelect.addEventListener("change", renderDay);
 
 
 // ---------- 5. CSV EXPORT ----------
-// A CSV file is just text: one row per line, values separated by commas.
-// Excel can open it.
+// The server builds the CSV file (GET /api/courses/:id/report.csv).
+// A CSV file is just text: one row per line, values separated by commas. Excel can open it.
 
 document.getElementById("exportBtn").addEventListener("click", function () {
   var course = getCurrentCourse();
@@ -231,25 +229,7 @@ document.getElementById("exportBtn").addEventListener("click", function () {
     alert("There is nothing to export yet.");
     return;
   }
-
-  // First line = column titles
-  var csv = "Student ID,Name,Present,Late,Absent,Classes,Attendance %,Status\n";
-  var rows = getRows(course);
-
-  for (var i = 0; i < rows.length; i++) {
-    var stats = rows[i].stats;
-    var status = "No data";
-    if (stats.total > 0) {
-      status = stats.atRisk ? "AT RISK" : "OK";
-    }
-    var percent = (stats.percent === null) ? "" : stats.percent;
-
-    // Names go inside quotes in case they contain a comma
-    csv += rows[i].student.id + ',"' + rows[i].student.name + '",' + stats.present + "," + stats.late + "," +
-           stats.absent + "," + stats.total + "," + percent + "," + status + "\n";
-  }
-
-  downloadFile(course.code + "_attendance_report.csv", csv, "text/csv");
+  window.location.href = "/api/courses/" + course.id + "/report.csv";
 });
 
 
@@ -260,6 +240,11 @@ courseSelect.addEventListener("change", function () {
   refreshAll();
 });
 
-selectedCourseId = fillCourseSelect(courseSelect, myCourses);
-refreshAll();
-showTab("table");
+startPage("lecturer", function (loggedIn, loaded) {
+  user = loggedIn;
+  data = loaded;
+  myCourses = getMyCourses(data, user.username);
+  selectedCourseId = fillCourseSelect(courseSelect, myCourses);
+  refreshAll();
+  showTab("table");
+});

@@ -1,106 +1,110 @@
 // ============================================================
 // common.js  -  code shared by ALL pages
-// It handles: saving/loading data, login checks, the top menu
-// bar, the attendance percentage calculation, and sample data.
+// It handles: talking to the server (API), login checks, the top
+// menu bar, the attendance percentage calculation and helpers.
 // Every page loads this file FIRST.
+//
+// Version 3: all data now lives in a database on the server.
+// The pages ask for it through the REST API (/api/...), and the
+// server only sends what the logged-in user is allowed to see.
 // ============================================================
 
-// ---------- Default settings (the Admin can change these on the Settings page) ----------
+// ---------- Settings (filled in from the server when the page loads) ----------
 var PASS_MARK = 75;          // students below this % are "at risk"
 var LATE_WEIGHT = 0.5;       // a "Late" counts as half a present
 
-// The admin account is hardcoded (no real security needed for this project)
-var ADMIN_USERNAME = "admin";
-var ADMIN_PASSWORD = "admin@1";
+// The course a lecturer last picked (only a display preference, so it stays in the browser)
+var COURSE_KEY = "attendanceSelectedCourse";
 
-// The names we use to store things in localStorage
-var DATA_KEY = "attendanceData";           // all users, courses and attendance
-var LOGIN_KEY = "attendanceLogin";         // who is logged in right now
-var COURSE_KEY = "attendanceSelectedCourse"; // the course a lecturer last picked
+// The logged-in user: { id, username, name, role }. Filled in by startPage().
+var currentUser = null;
 
 
 // ============================================================
-// SAVING AND LOADING DATA
-// localStorage can only store text, so we convert our data to
-// text with JSON.stringify and back again with JSON.parse.
-//
-// Our data looks like this:
-// {
-//   settings:  { passMark: 75, lateWeight: 0.5 },
-//   lecturers: [ { username: "lecturer", name: "Dr. Sana", password: "1234" } ],
-//   students:  [ { id: "S001", name: "Ali", password: "1234" } ],
-//   courses:   [ {
-//       id: 1700000000000,
-//       code: "ICT101",
-//       name: "ICT Lab",
-//       lecturer: "lecturer",            <- username of the lecturer who owns it
-//       studentIds: [ "S001" ],
-//       sessions: [ { date: "2026-09-07", records: { S001: "P" } } ]
-//   } ]
-// }
+// TALKING TO THE SERVER
+// api("GET", "/api/data") returns the JSON answer.
+// If the server says something went wrong, it throws an Error
+// with the server's message, e.g. "That username is already used."
+// The login cookie is sent automatically by the browser.
+// ============================================================
+
+async function api(method, path, body) {
+  var options = { method: method, credentials: "same-origin", headers: {} };
+  if (body !== undefined) {
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+
+  var response;
+  try {
+    response = await fetch(path, options);
+  } catch (networkError) {
+    throw new Error("Cannot reach the server. Check your internet connection and try again.");
+  }
+
+  var answer = {};
+  var text = await response.text();
+  if (text !== "") {
+    try { answer = JSON.parse(text); } catch (e) { answer = { error: text }; }
+  }
+
+  // Not logged in (or the session expired): back to the login page
+  // (unless we are already on it, or that would reload it forever)
+  var onLoginPage = document.getElementById("loginForm") !== null;
+  if (response.status === 401 && !onLoginPage) {
+    window.location.href = "index.html";
+    throw new Error(answer.error || "Please log in.");
+  }
+  if (!response.ok) {
+    throw new Error(answer.error || ("The server answered with error " + response.status + "."));
+  }
+  return answer;
+}
+
+// Loads everything this user may see:
+// { settings, lecturers:[{username,name}], students:[{id,name}],
+//   courses:[{ id, code, name, lecturer, studentIds:[...], sessions:[{date, records:{S001:"P"}}] }] }
 // In records: P = Present, L = Late, A = Absent
-// ============================================================
-
-function loadData() {
-  var text = localStorage.getItem(DATA_KEY);
-  var data = {};
-  if (text !== null) {
-    data = JSON.parse(text);
-  }
-
-  // Fill in anything that is missing (so older saved data still works)
-  if (!data.settings) { data.settings = { passMark: 75, lateWeight: 0.5 }; }
-  if (!data.students) { data.students = []; }
-  if (!data.courses) { data.courses = []; }
-  if (!data.lecturers) {
-    data.lecturers = [{ username: "lecturer", name: "Default Lecturer", password: "1234" }];
-  }
-  for (var i = 0; i < data.courses.length; i++) {
-    if (!data.courses[i].lecturer) { data.courses[i].lecturer = "lecturer"; }
-  }
-
-  // Use the saved settings everywhere
+async function loadData() {
+  var data = await api("GET", "/api/data");
   PASS_MARK = data.settings.passMark;
   LATE_WEIGHT = data.settings.lateWeight;
   return data;
 }
 
-function saveData(data) {
-  localStorage.setItem(DATA_KEY, JSON.stringify(data));
-}
-
 
 // ============================================================
-// LOGIN HELPERS
+// STARTING A PROTECTED PAGE
+// startPage("lecturer", function (user, data) { ...draw the page... })
+// 1. asks the server who is logged in (wrong role or nobody -> login page)
+// 2. draws the menu bar
+// 3. loads the data and calls the page's own start function
 // ============================================================
 
-// Remember who logged in. role is "admin", "lecturer" or "student".
-function setLogin(role, id, name) {
-  localStorage.setItem(LOGIN_KEY, JSON.stringify({ role: role, id: id, name: name }));
+function startPage(role, start) {
+  showLoading(true);
+  api("GET", "/api/auth/me")
+    .then(function (answer) {
+      if (answer.user.role !== role) {
+        window.location.href = homePageFor(answer.user.role);
+        throw new Error("Wrong page for this role");
+      }
+      currentUser = answer.user;
+      drawHeader();
+      return loadData();
+    })
+    .then(function (data) {
+      showLoading(false);
+      start(currentUser, data);
+    })
+    .catch(function (error) {
+      showLoading(false);
+      showPageError(error.message);
+    });
 }
 
-// Get the logged-in user (or null if nobody is logged in)
-function getLogin() {
-  var text = localStorage.getItem(LOGIN_KEY);
-  if (text === null) {
-    return null;
-  }
-  return JSON.parse(text);
-}
-
-// Call this at the top of a protected page.
-// If the wrong person (or nobody) is logged in, go back to the login page.
-function requireLogin(role) {
-  var user = getLogin();
-  if (user === null || user.role !== role) {
-    window.location.href = "index.html";
-    throw new Error("Not logged in");   // stops the rest of the page's script
-  }
-  return user;
-}
-
-function logout() {
-  localStorage.removeItem(LOGIN_KEY);
+async function logout() {
+  try { await api("POST", "/api/auth/logout"); } catch (e) { /* go to the login page anyway */ }
   window.location.href = "index.html";
 }
 
@@ -111,6 +115,37 @@ function homePageFor(role) {
   return "student.html";
 }
 
+// A "Loading..." note while the page waits for the server
+function showLoading(on) {
+  var box = document.getElementById("loading");
+  if (on && box === null) {
+    box = document.createElement("p");
+    box.id = "loading";
+    box.className = "hint loading";
+    box.textContent = "Loading...";
+    var container = document.querySelector(".container");
+    if (container) { container.insertBefore(box, container.firstChild); }
+  } else if (!on && box !== null) {
+    box.remove();
+  }
+}
+
+function showPageError(text) {
+  if (text === "Wrong page for this role") { return; }
+  var container = document.querySelector(".container") || document.body;
+  var box = document.createElement("div");
+  box.className = "warning-box";
+  box.textContent = "Sorry, something went wrong: " + text;
+  container.insertBefore(box, container.firstChild);
+}
+
+// A small helper to show a green or red message in a <p class="message">
+function showMessage(id, text, good) {
+  var box = document.getElementById(id);
+  box.className = good ? "message good" : "message bad";
+  box.textContent = text;
+}
+
 
 // ============================================================
 // THE TOP MENU BAR
@@ -119,11 +154,12 @@ function homePageFor(role) {
 // ============================================================
 
 function drawHeader() {
-  var user = getLogin();
+  var user = currentUser;
   var links = [];
 
   if (user.role === "admin") {
-    links = [["admin.html", "Dashboard"], ["users.html", "Manage Users"], ["settings.html", "Settings"]];
+    links = [["admin.html", "Dashboard"], ["users.html", "Manage Users"],
+             ["settings.html", "Settings"], ["logs.html", "Activity Log"]];
   } else if (user.role === "lecturer") {
     links = [["lecturer.html", "Dashboard"], ["courses.html", "Courses & Students"],
              ["attendance.html", "Mark Attendance"], ["report.html", "Reports"]];
@@ -133,6 +169,7 @@ function drawHeader() {
 
   // Which page are we on? (so we can highlight its menu link)
   var thisPage = window.location.pathname.split("/").pop();
+  if (thisPage.indexOf(".") === -1) { thisPage += ".html"; }
 
   var html = '<div class="header">' +
              "<h1>Attendance Tracker</h1>" +
@@ -150,9 +187,8 @@ function drawHeader() {
 
 
 // ============================================================
-// CALCULATING ATTENDANCE
-// Looks through every saved class session for one student and
-// counts Present / Late / Absent, then works out the percentage.
+// CALCULATING ATTENDANCE (for drawing the pages)
+// The server uses the same rules in server/services/stats.js.
 // ============================================================
 
 function calcStats(course, studentId) {
@@ -216,10 +252,25 @@ function findStudent(data, id) {
   return null;
 }
 
+// The name to show for a student (falls back to the ID)
+function studentName(data, id) {
+  var student = findStudent(data, id);
+  return (student !== null) ? student.name : id;
+}
+
 function findLecturer(data, username) {
   for (var i = 0; i < data.lecturers.length; i++) {
     if (data.lecturers[i].username === username) {
       return data.lecturers[i];
+    }
+  }
+  return null;
+}
+
+function findCourse(data, id) {
+  for (var i = 0; i < data.courses.length; i++) {
+    if (data.courses[i].id === id) {
+      return data.courses[i];
     }
   }
   return null;
@@ -275,7 +326,8 @@ function escapeHtml(text) {
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 // Today's date as text like "2026-12-06" (the format a date input uses)
@@ -294,7 +346,7 @@ function percentText(percent) {
   return percent + "%";
 }
 
-// Makes the browser download a text file (used for CSV and backup)
+// Makes the browser download a text file (used for the backup)
 function downloadFile(filename, text, type) {
   var blob = new Blob([text], { type: type });
   var link = document.createElement("a");
@@ -314,6 +366,16 @@ function statBoxes(list) {
   return html + "</div>";
 }
 
+// Turns a button off while the server is working, so it can't be clicked twice
+async function whileBusy(button, work) {
+  if (button) { button.disabled = true; }
+  try {
+    return await work();
+  } finally {
+    if (button) { button.disabled = false; }
+  }
+}
+
 
 // ============================================================
 // CHANGE PASSWORD CARD (used by the lecturer and student pages)
@@ -321,98 +383,32 @@ function statBoxes(list) {
 // ============================================================
 
 function drawPasswordCard() {
-  var user = getLogin();
   var box = document.getElementById("passwordCard");
 
   box.innerHTML =
     '<div class="card"><h2>Change My Password</h2>' +
     '<form id="passwordForm">' +
     '<div class="form-row">' +
-    '<div><label for="oldPass">Current password</label><input type="password" id="oldPass" required></div>' +
-    '<div><label for="newPass">New password</label><input type="password" id="newPass" required minlength="3"></div>' +
+    '<div><label for="oldPass">Current password</label><input type="password" id="oldPass" required autocomplete="current-password"></div>' +
+    '<div><label for="newPass">New password</label><input type="password" id="newPass" required minlength="4" autocomplete="new-password"></div>' +
     "</div>" +
     '<button type="submit">Change Password</button>' +
     '<p id="passMessage" class="message"></p></form></div>';
 
-  document.getElementById("passwordForm").addEventListener("submit", function (event) {
+  document.getElementById("passwordForm").addEventListener("submit", async function (event) {
     event.preventDefault();
-    var data = loadData();
-    var message = document.getElementById("passMessage");
-
-    // find the account in the saved data
-    var account = null;
-    if (user.role === "lecturer") { account = findLecturer(data, user.id); }
-    if (user.role === "student") { account = findStudent(data, user.id); }
-
-    if (account === null || account.password !== document.getElementById("oldPass").value) {
-      message.className = "message bad";
-      message.textContent = "Your current password is wrong.";
-      return;
+    var button = this.querySelector("button");
+    try {
+      await whileBusy(button, function () {
+        return api("PUT", "/api/auth/password", {
+          currentPassword: document.getElementById("oldPass").value,
+          newPassword: document.getElementById("newPass").value
+        });
+      });
+      showMessage("passMessage", "Password changed.", true);
+      document.getElementById("passwordForm").reset();
+    } catch (error) {
+      showMessage("passMessage", error.message, false);
     }
-
-    account.password = document.getElementById("newPass").value;
-    saveData(data);
-    message.className = "message good";
-    message.textContent = "Password changed.";
-    document.getElementById("passwordForm").reset();
   });
-}
-
-
-// ============================================================
-// SAMPLE DATA
-// The PPT says the system is tested with a fictional sample class.
-// This builds a small fictional school so you can try everything.
-// ============================================================
-
-function loadSampleData() {
-  var old = loadData();   // so we can keep the admin's settings
-
-  var names = ["Ayesha Khan", "Bilal Ahmed", "Chloe Smith", "Daniyal Raza", "Emma Wilson", "Farhan Ali", "Hina Malik", "Omar Sheikh"];
-
-  var data = {
-    settings: old.settings,
-    lecturers: [
-      { username: "lecturer", name: "Dr. Sana Iqbal", password: "1234" },
-      { username: "lecturer2", name: "Mr. Hamza Tariq", password: "1234" }
-    ],
-    students: [],
-    courses: []
-  };
-
-  for (var i = 0; i < names.length; i++) {
-    data.students.push({ id: "S00" + (i + 1), name: names[i], password: "1234" });
-  }
-
-  // For each course: the lecturer, the students in it, and one text string
-  // per student with one letter per class (P / L / A)
-  var plan = [
-    { id: 1, code: "ICT101", name: "ICT Lab", lecturer: "lecturer",
-      ids: ["S001", "S002", "S003", "S004", "S005", "S006", "S007", "S008"],
-      history: ["PPPPPPPP", "PPPLPPPP", "PPLPPAPP", "PAPAAPLA", "PPPPLPPP", "PAAPPAPA", "PPPPPPAP", "LPPPPPLP"] },
-    { id: 2, code: "WEB201", name: "Web Basics", lecturer: "lecturer",
-      ids: ["S001", "S004", "S005", "S008"],
-      history: ["PPPPLPPP", "PPAPPPLP", "PPPPPPPP", "PLPPAPPP"] },
-    { id: 3, code: "MTH101", name: "Mathematics", lecturer: "lecturer2",
-      ids: ["S001", "S002", "S003", "S004", "S006"],
-      history: ["PPPPPAPP", "PPPPPPPP", "APPAPPAP", "PAAPAAPA", "PPLPPPPP"] }
-  ];
-
-  var dates = ["2026-09-07", "2026-09-14", "2026-09-21", "2026-09-28", "2026-10-05", "2026-10-12", "2026-10-19", "2026-10-26"];
-
-  for (var p = 0; p < plan.length; p++) {
-    var course = { id: plan[p].id, code: plan[p].code, name: plan[p].name,
-                   lecturer: plan[p].lecturer, studentIds: plan[p].ids, sessions: [] };
-
-    for (var d = 0; d < dates.length; d++) {
-      var records = {};
-      for (var s = 0; s < plan[p].ids.length; s++) {
-        records[plan[p].ids[s]] = plan[p].history[s].charAt(d);
-      }
-      course.sessions.push({ date: dates[d], records: records });
-    }
-    data.courses.push(course);
-  }
-
-  saveData(data);
 }

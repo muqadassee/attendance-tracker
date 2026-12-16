@@ -28,10 +28,10 @@
         </select>
 
         <label for="username" id="usernameLabel">Username</label>
-        <input type="text" id="username" required>
+        <input type="text" id="username" required autocomplete="username">
 
         <label for="password">Password</label>
-        <input type="password" id="password" required>
+        <input type="password" id="password" required autocomplete="current-password">
 
         <div class="check-row">
           <input type="checkbox" id="showPassword">
@@ -45,14 +45,13 @@
 
     <!-- Demo help box -->
     <div class="card login-box">
-      <h3>First time here?</h3>
+      <h3>Demo accounts</h3>
       <p class="hint">
-        <b>Admin:</b> admin / admin@1<br>
-        <b>Lecturer:</b> lecturer / 1234 (or lecturer2 / 1234 after loading the sample)<br>
-        <b>Student:</b> Student ID (e.g. S001) and the password the lecturer gave them.
+        The live demo comes with a fictional sample school (all passwords <b>1234</b>):<br>
+        <b>Lecturer:</b> lecturer or lecturer2<br>
+        <b>Student:</b> S001 to S008 (S004 and S006 are at risk)<br>
+        <b>Admin:</b> ask the project owner. The admin can reload the sample school in Settings.
       </p>
-      <button type="button" class="amber" id="sampleButton">Load a Sample School (demo data)</button>
-      <p id="sampleMessage" class="message good"></p>
     </div>
   </div>
 
