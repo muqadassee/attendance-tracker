@@ -48,7 +48,7 @@ Coverage (`npm run test:coverage`):
 | routes (auth, users, courses, admin) | 95–100% | 75–94% | 100% | 99–100% |
 | services (stats, store, audit, sample) | 96–100% | 63–100% | 100% | 100% |
 
-Not covered by the automated tests: the PostgreSQL connection code in `server/db/index.js` (the tests use SQLite). It is exercised by the live deployment (`/api/health` reports `"database": "postgres"`), and `server/index.js` is the start-up script.
+Not covered by the automated tests: the PostgreSQL connection code in `server/db/index.js` (the tests use SQLite). It is used only when `DATABASE_URL` is set (see the deployment doc); the class demo runs on SQLite, which the tests cover. Also not covered: `server/index.js` is the start-up script.
 
 ## 4.5 Manual test checklist
 

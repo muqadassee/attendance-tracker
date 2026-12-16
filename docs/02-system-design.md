@@ -21,7 +21,7 @@ flowchart LR
         MW --> AUTH --> ROUTES --> SERVICES --> DBL
     end
 
-    DB[("PostgreSQL<br/>(SQLite for local use and tests)")]
+    DB[("SQLite (live demo, local, tests)<br/>or PostgreSQL via DATABASE_URL")]
     LOGS["Render logs<br/>(JSON request lines)"]
 
     UI -- "fetch() JSON over HTTPS<br/>+ httpOnly login cookie" --> MW
@@ -66,13 +66,13 @@ docs/                   this documentation
 |---|---|---|
 | Frontend | HTML, CSS, vanilla JavaScript | Kept from V1/V2; light, works on any device, no build step |
 | Backend | Node.js 22+ with Express 5 | Same language as the frontend; Express 5 handles errors in async routes |
-| Database | PostgreSQL in production, SQLite locally | Real relational database with foreign keys and transactions; SQLite (built into Node) means tests need no database server |
+| Database | SQLite (demo, local, tests) or PostgreSQL (permanent data) | Real relational database with foreign keys and transactions; SQLite (built into Node) means tests need no database server |
 | Passwords | bcrypt (bcryptjs), cost 10 | Slow, salted hashes: the standard for storing passwords |
 | Sessions | JSON Web Token in an httpOnly, SameSite=Lax cookie | Stateless; page JavaScript cannot read the cookie (protects against XSS token theft) |
 | Security headers | Helmet | Content-Security-Policy, nosniff, frame protection, HSTS |
 | Abuse protection | express-rate-limit | Stops password guessing on the login endpoint |
 | Tests | Jest + Supertest | Calls the real API against a fresh in-memory database |
-| Hosting | Render (web service + PostgreSQL) | Free tier, deploys from GitHub, HTTPS included |
+| Hosting | Render free web service | Free, no card, deploys from GitHub, HTTPS included |
 
 ## 2.2 Database design
 

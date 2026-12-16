@@ -74,7 +74,7 @@ Build a web system where:
 |---|---|---|
 | NFR1 Security | No plain-text passwords; server-side access checks | bcrypt hashes, JWT in httpOnly cookie, role and ownership checks on every request, Helmet headers, login rate limit |
 | NFR2 Privacy | Students never receive classmates' data | The server filters data per user (tested) |
-| NFR3 Reliability | Data survives restarts and is shared between devices | PostgreSQL database on the server; backups |
+| NFR3 Reliability | Data is shared between devices and protected by constraints | SQL database on the server (SQLite for the demo, PostgreSQL for permanent data); backups |
 | NFR4 Performance | Saving attendance < 2 s; marking 40 students < 3 min | One request per class; "Mark All Present" |
 | NFR5 Usability | Works on laptop and phone | Responsive CSS, labelled forms, keyboard navigation |
 | NFR6 Maintainability | Clear structure, tests | Layered server (routes / services / db), automated test suite |

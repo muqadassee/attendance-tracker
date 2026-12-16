@@ -1,5 +1,10 @@
-# Render "Blueprint": creates the web service and the PostgreSQL database.
-# Render dashboard -> New -> Blueprint -> pick this GitHub repository.
+# Render "Blueprint" for the free class demo: one free web service.
+# The app uses its built-in SQLite database (no database service, no card).
+# Render's free disk is temporary, so the data resets to the sample school
+# when the service restarts or wakes up from sleep.
+#
+# For permanent data, add a PostgreSQL database (Render, Neon or Supabase)
+# and set DATABASE_URL: see docs/05-deployment.md.
 services:
   - type: web
     name: attendance-tracker
@@ -14,14 +19,4 @@ services:
       - key: JWT_SECRET
         generateValue: true          # Render makes a random secret
       - key: ADMIN_PASSWORD
-        sync: false                  # Render asks you to type it when creating the service
-      - key: DATABASE_URL
-        fromDatabase:
-          name: attendance-db
-          property: connectionString
-
-databases:
-  - name: attendance-db
-    plan: free
-    databaseName: attendance
-    user: attendance
+        sync: false                  # Render asks you to type it

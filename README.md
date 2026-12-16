@@ -8,12 +8,12 @@ A full-stack web app where lecturers mark attendance, the system works out each 
 |---|---|
 | Frontend | HTML, CSS, vanilla JavaScript (responsive, works on phones) |
 | Backend | Node.js 22+, Express 5, REST API (JSON) |
-| Database | PostgreSQL (live server) / SQLite (local and tests) |
+| Database | SQL: SQLite (live class demo, local and tests) or PostgreSQL (set `DATABASE_URL`) |
 | Authentication | bcrypt password hashes, JWT in an httpOnly cookie, rate-limited login |
 | Authorization | Role-based (admin / lecturer / student) + course ownership, checked on the server |
 | Logging | JSON request logs with request ids, activity (audit) log in the database |
 | Testing | Jest + Supertest (unit and API tests) |
-| Deployment | Render (web service + PostgreSQL), from this GitHub repository |
+| Deployment | Render free web service, auto-deployed from this GitHub repository |
 
 Built from the approved proposal *"Student Attendance Tracker System: A Smarter Way to Track Class Attendance"* ([PPT](docs/Attendance_Tracker_Approval_Presentation.pptx)).
 
