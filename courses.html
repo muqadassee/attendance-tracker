@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Courses and Students - Attendance Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="header"></div>
+
+  <div class="container">
+    <h2 class="page-title">Courses &amp; Students</h2>
+    <p class="page-sub">Set up your courses, then add students to them.</p>
+
+    <div class="card">
+      <h2>Add a Course</h2>
+      <form id="courseForm">
+        <div class="form-row">
+          <div>
+            <label for="courseCode">Course code</label>
+            <input type="text" id="courseCode" placeholder="e.g. ICT101" required>
+          </div>
+          <div>
+            <label for="courseName">Course name</label>
+            <input type="text" id="courseName" placeholder="e.g. ICT Lab" required>
+          </div>
+        </div>
+        <button type="submit">Add Course</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <label for="courseSelect">Current course</label>
+      <select id="courseSelect"></select>
+      <p class="hint" id="noCourseHint"></p>
+      <button type="button" class="red small" id="deleteCourseBtn" style="margin-top:12px">Delete Current Course</button>
+    </div>
+
+    <div class="card">
+      <h2>Add a Student to this Course</h2>
+      <form id="studentForm">
+        <div class="form-row">
+          <div>
+            <label for="studentId">Student ID</label>
+            <input type="text" id="studentId" placeholder="e.g. S009" required>
+          </div>
+          <div>
+            <label for="studentName">Full name</label>
+            <input type="text" id="studentName" placeholder="e.g. Sara Noor" required>
+          </div>
+          <div>
+            <label for="studentPassword">Password (for student login)</label>
+            <input type="text" id="studentPassword" placeholder="default: 1234">
+          </div>
+        </div>
+        <p class="hint">If the Student ID already exists (the student is in another course), they are simply added to this one.</p>
+        <button type="submit">Add Student</button>
+      </form>
+      <p id="studentMessage" class="message"></p>
+    </div>
+
+    <div class="card">
+      <h2>Students in this Course</h2>
+      <div class="table-wrap" id="studentList"></div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="courses.js"></script>
+</body>
+</html>

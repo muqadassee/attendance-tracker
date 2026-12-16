@@ -1,0 +1,400 @@
+/* ==========================================================
+   style.css  -  the look of ALL pages
+   Colours are taken from the project presentation:
+   teal (main), amber (late), red (absent / at-risk)
+   ========================================================== */
+
+/* ---------- Colour variables: change a colour here and it changes everywhere ---------- */
+:root {
+  --teal: #13807a;
+  --teal-dark: #0e3b3d;
+  --teal-light: #eaf4f2;
+  --amber: #f2a541;
+  --red: #e4572e;
+  --red-light: #fde8e2;
+  --green: #2e8b57;
+  --grey: #8a9a9b;
+  --text: #1b2b2c;
+}
+
+/* ---------- Basic page setup ---------- */
+* {
+  box-sizing: border-box;       /* padding does not make boxes wider */
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--teal-light);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+h1, h2, h3 {
+  font-family: Cambria, Georgia, serif;   /* same heading font as the PPT */
+  color: var(--teal-dark);
+  margin-top: 0;
+}
+
+/* ---------- Top header bar + menu ---------- */
+.header {
+  background: var(--teal-dark);
+  color: white;
+  padding: 10px 20px 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.header h1 {
+  color: white;
+  margin: 0;
+  font-size: 1.3em;
+}
+
+.user-info button { margin-left: 8px; }
+
+/* The menu links sit on their own row under the title */
+.menu {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;        /* on a phone the links wrap onto new lines */
+  gap: 4px;
+}
+
+.menu a {
+  color: #cfe5e2;
+  text-decoration: none;
+  padding: 10px 14px;
+  border-radius: 6px 6px 0 0;
+}
+
+.menu a:hover { background: var(--teal); color: white; }
+.menu a.active { background: var(--teal-light); color: var(--teal-dark); font-weight: bold; }
+
+/* ---------- Page content container ---------- */
+.container {
+  max-width: 1000px;
+  margin: 20px auto;
+  padding: 0 15px;
+}
+
+.page-title { margin-bottom: 4px; }
+.page-sub { color: #5b6b6c; margin-top: 0; margin-bottom: 20px; }
+
+/* ---------- White "card" boxes ---------- */
+.card {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+/* ---------- Stat boxes (big numbers at the top of dashboards) ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));   /* as many as fit */
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.stat {
+  background: white;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  border-top: 5px solid var(--teal);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.stat .number { font-size: 2em; font-weight: bold; font-family: Cambria, Georgia, serif; color: var(--teal-dark); }
+.stat .label { color: #5b6b6c; font-size: 0.9em; }
+.stat.red { border-top-color: var(--red); }
+.stat.red .number { color: var(--red); }
+.stat.amber { border-top-color: var(--amber); }
+
+/* ---------- Dashboard link cards (like Template 1) ---------- */
+.hub {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.hub a {
+  display: block;
+  background: white;
+  border-radius: 10px;
+  padding: 18px;
+  text-decoration: none;
+  color: var(--text);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s, background 0.2s;
+}
+
+.hub a:hover { transform: translateY(-4px); background: #f6fbfa; }
+.hub a h3 { margin-bottom: 4px; color: var(--teal); }
+.hub a p { margin: 0; color: #5b6b6c; font-size: 0.92em; }
+
+/* ---------- Forms ---------- */
+label {
+  display: block;
+  font-weight: bold;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+input, select {
+  width: 100%;
+  padding: 10px;
+  font-size: 1em;
+  border: 1px solid #b5c4c3;
+  border-radius: 6px;
+}
+
+/* A clear outline when using the keyboard (Tab key) */
+input:focus, select:focus, button:focus, a:focus {
+  outline: 3px solid var(--amber);
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.form-row > div {
+  flex: 1;
+  min-width: 140px;
+}
+
+.check-row label { display: inline; font-weight: normal; }
+.check-row input { width: auto; }
+
+/* ---------- Buttons ---------- */
+button {
+  background: var(--teal);
+  color: white;
+  border: none;
+  padding: 10px 18px;
+  font-size: 1em;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 12px;
+}
+
+button:hover { background: var(--teal-dark); }
+
+button.amber { background: var(--amber); color: var(--text); }
+button.amber:hover { background: #d98d24; }
+button.red { background: var(--red); }
+button.red:hover { background: #b83f1d; }
+button.grey { background: var(--grey); }
+button.small { padding: 5px 10px; font-size: 0.85em; margin-top: 0; }
+
+/* ---------- Tabs ---------- */
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+.tabs button {
+  background: white;
+  color: var(--teal-dark);
+  border: 2px solid var(--teal);
+  margin-top: 0;
+}
+
+.tabs button.active { background: var(--teal); color: white; }
+
+.tab-page { display: none; }
+.tab-page.show { display: block; }
+
+/* ---------- Tables ---------- */
+.table-wrap { overflow-x: auto; }   /* lets the table scroll sideways on a phone */
+
+table { width: 100%; border-collapse: collapse; }
+
+th {
+  background: var(--teal);
+  color: white;
+  text-align: left;
+  padding: 10px;
+}
+
+td {
+  padding: 10px;
+  border-bottom: 1px solid #dde6e5;
+}
+
+tr:hover td { background: #f3f9f8; }
+
+/* THE AT-RISK FLAG: students below the pass mark get a red row */
+tr.at-risk td {
+  background: var(--red-light);
+  color: #8c1f00;
+  font-weight: bold;
+}
+
+td select { padding: 5px; }
+
+/* ---------- Small coloured labels ---------- */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.85em;
+  font-weight: bold;
+  color: white;
+}
+
+.badge.ok { background: var(--green); }
+.badge.risk { background: var(--red); }
+.badge.late { background: var(--amber); color: var(--text); }
+.badge.none { background: var(--grey); }
+
+/* ---------- Messages ---------- */
+.message { margin-top: 10px; font-weight: bold; }
+.message.good { color: var(--green); }
+.message.bad { color: var(--red); }
+
+.hint { color: #5b6b6c; font-size: 0.9em; }
+
+/* ---------- Mark attendance rows ---------- */
+.mark-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #dde6e5;
+}
+
+.mark-row .choices label {
+  display: inline-block;
+  margin: 0 4px 0 0;
+  padding: 6px 12px;
+  border: 2px solid #b5c4c3;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: normal;
+}
+
+.mark-row .choices input { width: auto; margin-right: 4px; }
+
+/* Colour each choice when selected (uses the modern :has() selector) */
+.choices label.p:has(input:checked) { background: #d6efdf; border-color: var(--green); }
+.choices label.l:has(input:checked) { background: #fdebc8; border-color: var(--amber); }
+.choices label.a:has(input:checked) { background: var(--red-light); border-color: var(--red); }
+
+/* The live counter above the mark sheet */
+.counter {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0 6px 0;
+}
+
+/* ---------- Filter bar on the report ---------- */
+.filter-bar {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: end;
+  margin-bottom: 14px;
+}
+
+.filter-bar > div { flex: 1; min-width: 150px; }
+
+/* ---------- Bar chart (made from plain divs) ---------- */
+.chart-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.chart-label { width: 120px; font-size: 0.9em; flex-shrink: 0; }
+
+.chart-track {
+  position: relative;
+  flex: 1;
+  background: #dde6e5;
+  height: 20px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.chart-bar { height: 100%; background: var(--green); }
+.chart-bar.risk { background: var(--red); }
+
+/* the dark line at the pass mark (position is set by JavaScript) */
+.chart-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--teal-dark);
+}
+
+.chart-value { width: 55px; text-align: right; font-size: 0.9em; flex-shrink: 0; }
+
+/* ---------- Login page ---------- */
+.login-box { max-width: 400px; margin: 30px auto 20px auto; }
+.login-box h1 { text-align: center; }
+.login-box .subtitle { text-align: center; color: #5b6b6c; margin-top: -10px; }
+.login-box button { width: 100%; }
+
+/* ---------- Student dashboard ---------- */
+.big-percent { font-size: 3em; font-weight: bold; font-family: Cambria, Georgia, serif; }
+.big-percent.ok { color: var(--green); }
+.big-percent.risk { color: var(--red); }
+
+/* The progress bar with a marker at the pass mark */
+.bar {
+  position: relative;
+  background: #dde6e5;
+  height: 18px;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.bar .fill { height: 100%; background: var(--green); }
+.bar .fill.risk { background: var(--red); }
+.bar .marker { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--teal-dark); }
+
+.warning-box {
+  background: var(--red-light);
+  border-left: 6px solid var(--red);
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-top: 12px;
+}
+
+.info-box {
+  background: var(--teal-light);
+  border-left: 6px solid var(--teal);
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin-top: 12px;
+}
+
+/* ---------- Phone screens ---------- */
+@media (max-width: 600px) {
+  .header h1 { font-size: 1.1em; }
+  .card { padding: 14px; }
+  .mark-row .choices label { padding: 6px 8px; }
+  .chart-label { width: 80px; }
+}
+
+/* ---------- Printing the report: hide menus and buttons ---------- */
+@media print {
+  .header, button, .tabs, .filter-bar { display: none; }
+  body { background: white; }
+}

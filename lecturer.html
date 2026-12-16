@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lecturer Dashboard - Attendance Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="header"></div>
+
+  <div class="container">
+    <h2 class="page-title" id="welcome"></h2>
+    <p class="page-sub">Here is how your classes are doing.</p>
+
+    <div id="stats"></div>
+
+    <div class="hub">
+      <a href="courses.html">
+        <h3>Courses &amp; Students</h3>
+        <p>Add courses and put students in them.</p>
+      </a>
+      <a href="attendance.html">
+        <h3>Mark Attendance</h3>
+        <p>Take today's attendance in under 3 minutes.</p>
+      </a>
+      <a href="report.html">
+        <h3>Reports</h3>
+        <p>Percentages, at-risk students, charts and CSV download.</p>
+      </a>
+    </div>
+
+    <div class="card">
+      <h2>My Courses</h2>
+      <div class="table-wrap" id="courseTable"></div>
+    </div>
+
+    <div class="card">
+      <h2>Students to Watch (below the limit)</h2>
+      <div class="table-wrap" id="watchList"></div>
+    </div>
+
+    <div id="passwordCard"></div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="lecturer.js"></script>
+</body>
+</html>

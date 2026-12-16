@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports - Attendance Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="header"></div>
+
+  <div class="container">
+    <h2 class="page-title">Reports</h2>
+    <p class="page-sub">See each student's percentage and who is at risk.</p>
+
+    <div class="card">
+      <label for="courseSelect">Course</label>
+      <select id="courseSelect"></select>
+    </div>
+
+    <div id="stats"></div>
+
+    <div class="tabs">
+      <button id="tabBtn-table" onclick="showTab('table')">Report Table</button>
+      <button id="tabBtn-chart" onclick="showTab('chart')">Chart</button>
+      <button id="tabBtn-day" onclick="showTab('day')">Daily Summary</button>
+    </div>
+
+    <!-- ============ REPORT TABLE ============ -->
+    <div class="tab-page" id="tab-table">
+      <div class="card">
+        <h2>Attendance Report</h2>
+        <div class="filter-bar">
+          <div>
+            <label for="searchBox">Search</label>
+            <input type="text" id="searchBox" placeholder="Name or ID...">
+          </div>
+          <div>
+            <label for="sortSelect">Sort by</label>
+            <select id="sortSelect">
+              <option value="name">Name (A to Z)</option>
+              <option value="low">Lowest attendance first</option>
+              <option value="high">Highest attendance first</option>
+            </select>
+          </div>
+          <div class="check-row">
+            <input type="checkbox" id="riskOnly">
+            <label for="riskOnly">At-risk only</label>
+          </div>
+        </div>
+        <div class="table-wrap" id="reportTable"></div>
+        <p class="hint">Red rows are <b>at risk</b>. A Late counts as <span id="lateText"></span> of a present.</p>
+        <button type="button" id="exportBtn">Download CSV</button>
+        <button type="button" class="grey" onclick="window.print()">Print Report</button>
+      </div>
+    </div>
+
+    <!-- ============ CHART ============ -->
+    <div class="tab-page" id="tab-chart">
+      <div class="card">
+        <h2>Attendance Chart</h2>
+        <p class="hint">The dark line marks the at-risk limit.</p>
+        <div id="chartBox"></div>
+      </div>
+    </div>
+
+    <!-- ============ DAILY SUMMARY ============ -->
+    <div class="tab-page" id="tab-day">
+      <div class="card">
+        <h2>Daily Summary</h2>
+        <label for="daySelect">Choose a class date</label>
+        <select id="daySelect"></select>
+        <div id="dayBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="report.js"></script>
+</body>
+</html>

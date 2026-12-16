@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard - Attendance Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="header"></div>
+
+  <div class="container">
+    <h2 class="page-title">Hello, Admin!</h2>
+    <p class="page-sub">A quick look at the whole system.</p>
+
+    <div id="stats"></div>
+
+    <!-- Link cards, like the dashboard in Template 1 -->
+    <div class="hub">
+      <a href="users.html">
+        <h3>Manage Users</h3>
+        <p>Add, edit or remove lecturers and students, and assign courses.</p>
+      </a>
+      <a href="settings.html">
+        <h3>System Settings</h3>
+        <p>Change the at-risk limit, back up data, load sample data or reset.</p>
+      </a>
+    </div>
+
+    <div class="card">
+      <h2>All Courses at a Glance</h2>
+      <div class="table-wrap" id="courseTable"></div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

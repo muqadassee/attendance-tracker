@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mark Attendance - Attendance Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="header"></div>
+
+  <div class="container">
+    <h2 class="page-title">Mark Attendance</h2>
+    <p class="page-sub">Choose the course and date, mark everyone, then save.</p>
+
+    <div class="card">
+      <div class="form-row">
+        <div>
+          <label for="courseSelect">Course</label>
+          <select id="courseSelect"></select>
+        </div>
+        <div>
+          <label for="sessionDate">Class date</label>
+          <input type="date" id="sessionDate">
+        </div>
+      </div>
+      <p class="hint" id="savedNotice"></p>
+    </div>
+
+    <div class="card">
+      <button type="button" class="amber" id="markAllBtn" style="margin-top:0">Mark All Present</button>
+      <button type="button" class="grey" id="clearBtn" style="margin-top:0">Clear All</button>
+
+      <!-- live counter: updates every time a button is chosen -->
+      <div class="counter" id="counter"></div>
+
+      <div id="markSheet"></div>
+
+      <button type="button" id="saveAttendanceBtn">Save Attendance</button>
+      <p id="saveMessage" class="message"></p>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="attendance.js"></script>
+</body>
+</html>

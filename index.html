@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- This line makes the page fit properly on a phone -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Attendance Tracker - Login</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="header">
+    <h1>Student Attendance Tracker</h1>
+  </div>
+
+  <div class="container">
+    <div class="card login-box">
+      <h1>Welcome</h1>
+      <p class="subtitle">A smarter way to track class attendance</p>
+
+      <!-- The login form. login.js listens for the "submit" event. -->
+      <form id="loginForm">
+        <label for="role">I am a</label>
+        <select id="role">
+          <option value="lecturer">Lecturer</option>
+          <option value="student">Student</option>
+          <option value="admin">Admin</option>
+        </select>
+
+        <label for="username" id="usernameLabel">Username</label>
+        <input type="text" id="username" required>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" required>
+
+        <div class="check-row">
+          <input type="checkbox" id="showPassword">
+          <label for="showPassword">Show password</label>
+        </div>
+
+        <button type="submit">Log In</button>
+        <p id="loginMessage" class="message bad"></p>
+      </form>
+    </div>
+
+    <!-- Demo help box -->
+    <div class="card login-box">
+      <h3>First time here?</h3>
+      <p class="hint">
+        <b>Admin:</b> admin / admin@1<br>
+        <b>Lecturer:</b> lecturer / 1234 (or lecturer2 / 1234 after loading the sample)<br>
+        <b>Student:</b> Student ID (e.g. S001) and the password the lecturer gave them.
+      </p>
+      <button type="button" class="amber" id="sampleButton">Load a Sample School (demo data)</button>
+      <p id="sampleMessage" class="message good"></p>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>

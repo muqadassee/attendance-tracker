@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manage Users - Attendance Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="header"></div>
+
+  <div class="container">
+    <h2 class="page-title">Manage Users</h2>
+    <p class="page-sub">Add, edit or remove lecturers and students.</p>
+
+    <div class="tabs">
+      <button id="tabBtn-lecturers" onclick="showTab('lecturers')">Lecturers</button>
+      <button id="tabBtn-students" onclick="showTab('students')">Students</button>
+      <button id="tabBtn-courses" onclick="showTab('courses')">Courses</button>
+    </div>
+
+    <!-- ============ LECTURERS ============ -->
+    <div class="tab-page" id="tab-lecturers">
+      <div class="card">
+        <h2 id="lecturerFormTitle">Add a Lecturer</h2>
+        <form id="lecturerForm">
+          <div class="form-row">
+            <div><label for="lecUsername">Username</label><input type="text" id="lecUsername" required></div>
+            <div><label for="lecName">Full name</label><input type="text" id="lecName" required></div>
+            <div><label for="lecPassword">Password</label><input type="text" id="lecPassword" placeholder="default: 1234"></div>
+          </div>
+          <button type="submit" id="lecSaveBtn">Add Lecturer</button>
+          <button type="button" class="grey" id="lecCancelBtn" style="display:none">Cancel</button>
+        </form>
+        <p id="lecMessage" class="message"></p>
+      </div>
+      <div class="card">
+        <h2>All Lecturers</h2>
+        <div class="table-wrap" id="lecturerTable"></div>
+      </div>
+    </div>
+
+    <!-- ============ STUDENTS ============ -->
+    <div class="tab-page" id="tab-students">
+      <div class="card">
+        <h2 id="studentFormTitle">Add a Student</h2>
+        <form id="studentForm">
+          <div class="form-row">
+            <div><label for="stuId">Student ID</label><input type="text" id="stuId" required></div>
+            <div><label for="stuName">Full name</label><input type="text" id="stuName" required></div>
+            <div><label for="stuPassword">Password</label><input type="text" id="stuPassword" placeholder="default: 1234"></div>
+          </div>
+          <button type="submit" id="stuSaveBtn">Add Student</button>
+          <button type="button" class="grey" id="stuCancelBtn" style="display:none">Cancel</button>
+        </form>
+        <p id="stuMessage" class="message"></p>
+      </div>
+      <div class="card">
+        <h2>All Students</h2>
+        <div class="filter-bar">
+          <div><label for="stuSearch">Search</label><input type="text" id="stuSearch" placeholder="Type a name or ID..."></div>
+        </div>
+        <div class="table-wrap" id="studentTable"></div>
+      </div>
+    </div>
+
+    <!-- ============ COURSES ============ -->
+    <div class="tab-page" id="tab-courses">
+      <div class="card">
+        <h2>All Courses</h2>
+        <p class="hint">You can move a course to a different lecturer, or delete it.</p>
+        <p id="courseMessage" class="message"></p>
+        <div class="table-wrap" id="courseTable"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="users.js"></script>
+</body>
+</html>
