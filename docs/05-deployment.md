@@ -84,7 +84,20 @@ git push
 - Waking up starts a fresh copy, so the data is back to the sample school. That's handy: every demo starts clean.
 - Have the logins ready: `lecturer` / `1234`, `S004` / `1234` (an at-risk student), `admin` / your `ADMIN_PASSWORD`.
 
-## 5.8 Running it on your own computer
+## 5.8 Live demo from your own computer (used for the class demonstration)
+
+`start-demo.ps1` runs the server in production mode on port 4000, with its own SQLite file and a random admin password (both in `demo-data/`, which is not uploaded to GitHub). It then opens a free public tunnel through **localhost.run** (Windows' built-in SSH, no account needed):
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-demo.ps1
+```
+
+- The window prints the admin password and the public address `https://xxxxxxxx.lhr.life`. Anyone on the internet can open that address, with HTTPS included.
+- Keep the window open and the computer awake during the demo. Press Ctrl+C to stop.
+- The address changes each run, so start it before class and share the new link.
+- Use `-Tunnel cloudflare` to use a Cloudflare quick tunnel instead (needs `cloudflared`).
+
+## 5.9 Running it on your own computer
 
 Needs **Node.js 22.13 or newer** (https://nodejs.org, LTS version).
 

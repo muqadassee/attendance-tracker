@@ -2,7 +2,7 @@
 
 A full-stack web app where lecturers mark attendance, the system works out each student's attendance percentage automatically, and anyone below **75%** is flagged **AT RISK** in red. Students log in to see their own record, and an admin manages the whole system.
 
-**Live demo:** _TODO: add the Render URL here after deploying_ · **Health check:** `<live URL>/api/health`
+**Live demo:** run `powershell -ExecutionPolicy Bypass -File .\start-demo.ps1`. It starts the server in production mode and publishes it on a free public HTTPS address (`https://….lhr.life`) that anyone can open from a phone or laptop. The address changes on each run. **Health check:** `<live URL>/api/health`. For an always-on host, see [docs/05-deployment.md](docs/05-deployment.md) (Render).
 
 | Layer | Technology |
 |---|---|

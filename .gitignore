@@ -7,3 +7,6 @@ coverage/
 *.db-shm
 npm-debug.log*
 .DS_Store
+
+# Local live-demo data and admin password (start-demo.ps1)
+demo-data/
